@@ -1,0 +1,32 @@
+# 打瓦报名页部署示例
+# 应用本体监听 127.0.0.1:8099
+
+{
+	email you@example.com
+}
+
+example.com {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:8099
+
+	log {
+		output file /var/log/caddy/dawa.log
+		format console
+	}
+}
+
+# 如果还想把它挂在子路径 /dawa：
+#
+# example.com {
+# 	handle /dawa* {
+# 		reverse_proxy 127.0.0.1:8099
+# 	}
+# 	handle {
+# 		reverse_proxy 127.0.0.1:8080
+# 	}
+# }

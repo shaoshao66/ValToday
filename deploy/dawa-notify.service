@@ -1,0 +1,8 @@
+[Unit]
+Description=Dawa daily summary push
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/dawa
+ExecStart=/usr/bin/python3 /home/ubuntu/dawa/notify.py
