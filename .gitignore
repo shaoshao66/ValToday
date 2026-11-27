@@ -11,10 +11,6 @@ uploads/*
 avatars/*
 !avatars/.gitkeep
 
-# 第三方素材（用 tools/fetch_ranks.py 下载）
-ranks/*.png
-!ranks/.gitkeep
-
 # 运行时
 __pycache__/
 *.pyc

@@ -68,15 +68,14 @@ cp .env.example .env
 cp members.example.json members.json
 #   编辑成员名单
 
-# 3. （可选）下载段位图标
-python3 tools/fetch_ranks.py
-
-# 4. 启动
+# 3. 启动
 python3 app.py
 #   默认监听 127.0.0.1:8099
 ```
 
 打开 <http://127.0.0.1:8099/> 即可。
+
+段位图标已内置（26 个，712 KB）。想跟随新赛季更新，运行 tasks 目录下的 fetch_ranks.py。
 
 > 不需要 `pip install`。只要 Python 3.8+。
 
@@ -173,7 +172,7 @@ sudo systemctl enable --now dawa-notify.timer
 │   └── Caddyfile.example
 ├── avatars/             # 头像（不放仓库）
 ├── uploads/             # 房间码截图（不放仓库）
-├── ranks/               # 段位图标（脚本下载）
+├── ranks/               # 段位图标（已内置 26 个）
 └── dawa.db              # SQLite（不放仓库）
 ```
 
