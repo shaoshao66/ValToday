@@ -57,7 +57,7 @@
 ## 快速开始
 
 ```bash
-git clone git@github.com:shaoshao66/dawa.git
+git clone git@github.com:shaoshao66/ValToday.git
 cd dawa
 
 # 1. 配置
