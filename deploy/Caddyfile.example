@@ -9,6 +9,7 @@ example.com {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
 

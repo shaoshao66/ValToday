@@ -245,7 +245,8 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
         self.end_headers()
-        self.wfile.write(b)
+        if not getattr(self, "_head", False):
+            self.wfile.write(b)
 
     def _json(self, obj, code=200):
         self._send(code, "application/json; charset=utf-8",
@@ -259,6 +260,13 @@ class H(BaseHTTPRequestHandler):
                 p = p[len(pre):] or "/"
                 break
         return p
+
+    def do_HEAD(self):
+        self._head = True
+        try:
+            self.do_GET()
+        finally:
+            self._head = False
 
     def do_GET(self):
         raw = urllib.parse.urlparse(self.path).path
@@ -304,6 +312,29 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, "text/plain", "not found")
             with open(fp, "rb") as f:
                 return self._send(200, ctype, f.read(), "public, max-age=86400")
+        if p in ("/favicon.ico", "/favicon.png"):
+            fp = os.path.join(ROOT, "favicon.png")
+            if os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    return self._send(200, "image/png", f.read(), "public, max-age=86400")
+            return self._send(404, "text/plain", "not found")
+        if p in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
+            fp = os.path.join(ROOT, "apple-touch-icon.png")
+            if os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    return self._send(200, "image/png", f.read(), "public, max-age=86400")
+            return self._send(404, "text/plain", "not found")
+        if p == "/robots.txt":
+            return self._send(200, "text/plain; charset=utf-8",
+                              "User-agent: *\nDisallow: /\n", "public, max-age=3600")
+        if p in ("/healthz", "/health"):
+            try:
+                c = db()
+                c.execute("SELECT 1").fetchone()
+                c.close()
+                return self._json({"ok": True, "db": "ok", "day": today()})
+            except Exception:
+                return self._json({"ok": False, "db": "error"}, 503)
         if p == "/api/room":
             return self._json({"room": get_room(q.get("day", [None])[0])})
         if p == "/api/today":

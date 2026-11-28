@@ -187,6 +187,11 @@ sudo systemctl enable --now dawa-notify.timer
 | POST | `/api/submit` | 提交报名 |
 | POST | `/api/room` | 更新房间码 / 传图 / 删图 |
 | GET | `/admin?token=` | 纯文本后台 |
+| GET | `/healthz` | 健康检查（数据库连通性） |
+| GET | `/robots.txt` | 禁止搜索引擎收录 |
+| GET | `/favicon.ico` | 站点图标（另有 `/favicon.png`、`/apple-touch-icon.png`） |
+
+所有 GET 路由同时支持 `HEAD`：返回相同的状态码 / 响应头，不返回 body。
 
 ### POST /api/submit
 

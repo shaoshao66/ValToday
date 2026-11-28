@@ -6,6 +6,7 @@
 
 - 后台开始记录每日报名/出勤统计：`stats_daily`（每日汇总）、`stats_member`（个人提交轨迹、首次/末次时间、改动次数）
 - 统计只写库，不新增前端展示或接口；后续可用于往期与出勤页面
+- 基础可用性：favicon / apple-touch-icon、`HEAD` 支持、`/robots.txt`、`/healthz`；Caddy 增加 `X-Robots-Tag: noindex`
 
 ### 修复
 
