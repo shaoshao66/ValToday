@@ -230,10 +230,23 @@ CREATE TABLE room (
   day TEXT PRIMARY KEY, code TEXT, image TEXT,
   by TEXT, updated_at TEXT
 );
+
+-- 后台统计，前端暂不展示
+CREATE TABLE stats_daily (
+  day TEXT PRIMARY KEY, yes INTEGER, no INTEGER, missing INTEGER,
+  people INTEGER, members INTEGER, updated_at TEXT
+);
+
+CREATE TABLE stats_member (
+  day TEXT, who TEXT, playing INTEGER, extras INTEGER, rank TEXT,
+  slots TEXT, first_at TEXT, last_at TEXT, changes INTEGER,
+  PRIMARY KEY (day, who)
+);
 ```
 
-- `slots` 存 JSON 数组
+- `slots` 存逗号分隔的时段字符串（如 `20:00-23:00,00:00-02:00`）
 - 按 `day` 分区，跨天自动隔离
+- `stats_daily` / `stats_member` 从开启统计后开始记录，不回溯历史；每次 `/api/submit` 与 `entries` 同事务写入
 
 ---
 

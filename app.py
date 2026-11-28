@@ -69,6 +69,13 @@ def db():
         c.execute("ALTER TABLE entries ADD COLUMN slots TEXT DEFAULT ''")
     c.execute("""CREATE TABLE IF NOT EXISTS room(
         day TEXT PRIMARY KEY, code TEXT, image TEXT, by TEXT, updated_at TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS stats_daily(
+        day TEXT PRIMARY KEY, yes INTEGER, no INTEGER, missing INTEGER,
+        people INTEGER, members INTEGER, updated_at TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS stats_member(
+        day TEXT, who TEXT, playing INTEGER, extras INTEGER, rank TEXT,
+        slots TEXT, first_at TEXT, last_at TEXT, changes INTEGER,
+        PRIMARY KEY(day, who))""")
     return c
 
 def avatars():
@@ -109,14 +116,30 @@ def upsert(payload):
             clean.append(re.sub(r"\s+", "", t))
     slots = clean
     note = (payload.get("note") or "")[:40]
+    day = today()
+    now = datetime.now().isoformat(timespec="seconds")
     c = db()
     c.execute(
         "INSERT INTO entries(day,who,playing,extras,rank,note,slots,updated_at) "
         "VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(day,who) DO UPDATE SET "
         "playing=excluded.playing, extras=excluded.extras, rank=excluded.rank, "
         "note=excluded.note, slots=excluded.slots, updated_at=excluded.updated_at",
-        (today(), who, playing, extras, rank, note, ",".join(slots),
-         datetime.now().isoformat(timespec="seconds")))
+        (day, who, playing, extras, rank, note, ",".join(slots), now))
+    c.execute(
+        "INSERT INTO stats_member(day,who,playing,extras,rank,slots,first_at,last_at,changes) "
+        "VALUES(?,?,?,?,?,?,?,?,1) ON CONFLICT(day,who) DO UPDATE SET "
+        "playing=excluded.playing, extras=excluded.extras, rank=excluded.rank, "
+        "slots=excluded.slots, last_at=excluded.last_at, changes=stats_member.changes+1",
+        (day, who, playing, extras, rank, ",".join(slots), now, now))
+    rows = c.execute("SELECT playing,extras FROM entries WHERE day=?", (day,)).fetchall()
+    yes = sum(1 for p, _ in rows if p == 1)
+    no = sum(1 for p, _ in rows if p == 0)
+    people = sum(1 + (x or 0) for p, x in rows if p == 1)
+    c.execute(
+        "INSERT INTO stats_daily(day,yes,no,missing,people,members,updated_at) VALUES(?,?,?,?,?,?,?) "
+        "ON CONFLICT(day) DO UPDATE SET yes=excluded.yes, no=excluded.no, missing=excluded.missing, "
+        "people=excluded.people, members=excluded.members, updated_at=excluded.updated_at",
+        (day, yes, no, max(0, len(MEMBERS) - len(rows)), people, len(MEMBERS), now))
     c.commit(); c.close()
     return {"who": who, "playing": playing, "extras": extras, "rank": rank,
             "note": note, "slots": slots}
