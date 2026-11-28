@@ -395,7 +395,7 @@ body.allin .stats::after{
     <h2 style="margin-top:8px;margin-bottom:18px">补充一下</h2></div>
   <div class="anim form" style="--i:1">
     <div class="fld">
-      <div class="lbl"><b>能玩的时段</b><s>任意起止 · 可加多段</s></div>
+      <div class="lbl"><b>能玩的时段</b><s>24 小时制 · 任意起止 · 可加多段</s></div>
       <div class="tpick">
         <input type="time" id="tFrom" value="20:00" step="900">
         <span class="dash">–</span>
@@ -775,8 +775,21 @@ function renderStats(){
     b.title=pad2((H0+k)%24)+":00 · "+c+"人";
     heat.appendChild(b);
   });
-  var best=max>0?counts.indexOf(max):-1;
-  $("heatLbl").textContent=max>0?(pad2((H0+best)%24)+":00–"+pad2((H0+best+1)%24)+":00 · "+max+" 人"):"暂无";
+  var top=[];counts.forEach(function(c,k){if(c===max&&max>0)top.push(k)});
+  var lbl="暂无";
+  if(max>0){
+    var all=[];who.forEach(function(x){(x.slots||[]).forEach(function(s){if(all.indexOf(s)<0)all.push(s)})});
+    var solo=all.length===1?all[0].replace("-","–"):"";
+    if(solo){lbl=solo+" · "+max+" 人"}
+    else{
+      var oneRun=top.every(function(k,i){return i===0||k===top[i-1]+1});
+      if(oneRun){
+        var a0=(H0+top[0])%24,a1=(H0+top[top.length-1]+1)%24;
+        lbl=pad2(a0)+":00–"+pad2(a1)+":00 · "+max+" 人";
+      }else{lbl="峰值 "+max+" 人"}
+    }
+  }
+  $("heatLbl").textContent=lbl;
   var rc={};
   who.forEach(function(x){
     var r=x.rank||"";if(!r)return;
